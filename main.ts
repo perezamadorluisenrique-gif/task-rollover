@@ -34,6 +34,7 @@ import {
 } from './src/tasks.ts';
 import type { LegacySettings, ParseOptions, SourceAction, Task } from './src/tasks.ts';
 import { moreDefinitions, renderMore } from './src/more-link.ts';
+import { t } from './src/i18n.ts';
 
 interface TaskRolloverSettings {
   /** Roll over by itself when today's daily note is created. */
@@ -73,9 +74,9 @@ const DEFAULT_SETTINGS: TaskRolloverSettings = {
 };
 
 const ACTIONS: Record<SourceAction, string> = {
-  keep: 'Leave it as it is',
-  mark: 'Mark it as moved',
-  remove: 'Remove it',
+  keep: t('action.keep'),
+  mark: t('action.mark'),
+  remove: t('action.remove'),
 };
 
 /** Where Rollover Daily Todos keeps its settings, relative to the config folder. */
@@ -86,42 +87,18 @@ const JUST_CREATED_MS = 15000;
 
 /** Names and descriptions shared by the 1.13+ declarative tab and the older `display()`. */
 const TEXT = {
-  rolloverOnCreate: {
-    name: 'Roll over when the daily note is created',
-    desc: 'Off if you would rather run the command yourself, for example when another plugin builds your daily notes.',
-  },
-  sourceAction: {
-    name: 'In the earlier note, a rolled task',
-    desc: 'Stays, gets its checkbox changed to the moved marker, or is removed with its nested lines.',
-  },
-  movedMarker: { name: 'Moved marker', desc: 'The checkbox character put on a task that moved, such as > for [>]. It never rolls over again.' },
-  withChildren: { name: 'Bring nested lines along', desc: 'Sub-bullets, notes and sub-tasks under a task move with it.' },
-  skipEmpty: { name: 'Skip empty tasks', desc: 'A checkbox with no text, like a leftover from a template, does not roll over.' },
-  skipDuplicates: {
-    name: 'Skip tasks already in the note',
-    desc: 'A task whose text is already a checkbox in today’s note is not added again, so running it twice is harmless.',
-  },
-  doneMarkers: { name: 'Finished markers', desc: 'Checkbox characters that mean finished, without spaces. For example xX- also treats [-] as done.' },
-  sourceHeadings: {
-    name: 'Only roll over tasks under these headings',
-    desc: 'One heading per line, such as ## Tasks. Leave empty to roll over unfinished tasks from anywhere in the note.',
-  },
-  targetHeading: {
-    name: 'Put them under this heading',
-    desc: 'The heading of today’s note that gets the tasks, such as ## Tasks. They go at the end of that section. Created if missing. Leave empty for the end of the note.',
-  },
-  folderOverride: {
-    name: 'Daily notes folder',
-    desc: 'Leave empty to use the Daily notes (or Periodic Notes) plugin’s folder.',
-  },
-  formatOverride: {
-    name: 'Daily notes date format',
-    desc: 'Leave empty to use the Daily notes (or Periodic Notes) plugin’s format, for example YYYY-MM-DD.',
-  },
-  legacy: {
-    name: 'Import from Rollover Daily Todos',
-    desc: 'Copy the settings of the original plugin, if it is installed in this vault.',
-  },
+  rolloverOnCreate: { name: t('setting.rolloverOnCreate.name'), desc: t('setting.rolloverOnCreate.desc') },
+  sourceAction: { name: t('setting.sourceAction.name'), desc: t('setting.sourceAction.desc') },
+  movedMarker: { name: t('setting.movedMarker.name'), desc: t('setting.movedMarker.desc') },
+  withChildren: { name: t('setting.withChildren.name'), desc: t('setting.withChildren.desc') },
+  skipEmpty: { name: t('setting.skipEmpty.name'), desc: t('setting.skipEmpty.desc') },
+  skipDuplicates: { name: t('setting.skipDuplicates.name'), desc: t('setting.skipDuplicates.desc') },
+  doneMarkers: { name: t('setting.doneMarkers.name'), desc: t('setting.doneMarkers.desc') },
+  sourceHeadings: { name: t('setting.sourceHeadings.name'), desc: t('setting.sourceHeadings.desc') },
+  targetHeading: { name: t('setting.targetHeading.name'), desc: t('setting.targetHeading.desc') },
+  folderOverride: { name: t('setting.folderOverride.name'), desc: t('setting.folderOverride.desc') },
+  formatOverride: { name: t('setting.formatOverride.name'), desc: t('setting.formatOverride.desc') },
+  legacy: { name: t('setting.legacy.name'), desc: t('setting.legacy.desc') },
 };
 
 interface DailyConfig {
@@ -151,10 +128,10 @@ interface Rollover {
 
 /** How far back "Gather" looks, in days; null is every past daily note. */
 const RANGES: Record<string, { label: string; days: number | null }> = {
-  '7': { label: 'Last 7 days', days: 7 },
-  '30': { label: 'Last 30 days', days: 30 },
-  '90': { label: 'Last 90 days', days: 90 },
-  all: { label: 'All past daily notes', days: null },
+  '7': { label: t('range.7'), days: 7 },
+  '30': { label: t('range.30'), days: 30 },
+  '90': { label: t('range.90'), days: 90 },
+  all: { label: t('range.all'), days: null },
 };
 
 interface GatherGroup extends Group {
@@ -178,25 +155,25 @@ export default class TaskRolloverPlugin extends Plugin {
 
     this.addCommand({
       id: 'roll-over',
-      name: 'Roll over unfinished tasks now',
+      name: t('command.rollOver'),
       icon: 'list-checks',
       callback: () => void this.rolloverNow(),
     });
     this.addCommand({
       id: 'roll-over-from',
-      name: 'Roll over unfinished tasks from another daily note',
+      name: t('command.rollOverFrom'),
       icon: 'calendar-search',
       callback: () => this.pickSource(),
     });
     this.addCommand({
       id: 'gather',
-      name: 'Gather unfinished tasks from past daily notes…',
+      name: t('command.gather'),
       icon: 'calendar-range',
       callback: () => this.openGather(),
     });
     this.addCommand({
       id: 'undo',
-      name: 'Undo the last rollover',
+      name: t('command.undo'),
       icon: 'undo-2',
       checkCallback: (checking) => {
         if (!this.last) return false;
@@ -307,12 +284,12 @@ export default class TaskRolloverPlugin extends Plugin {
   private async rolloverNow() {
     const config = this.dailyConfig();
     if (!config) {
-      new Notice('Turn on the Daily notes plugin (or Periodic Notes with daily notes), or set the folder and date format in this plugin’s settings.');
+      new Notice(t('notice.noDailyConfig'));
       return;
     }
     const target = this.targetNote(config);
     if (!target) {
-      new Notice('Today’s daily note does not exist yet. Open it first, then run this again.');
+      new Notice(t('notice.todayMissing'));
       return;
     }
     await this.rollover(target, undefined, config, false);
@@ -328,18 +305,18 @@ export default class TaskRolloverPlugin extends Plugin {
   private pickSource() {
     const config = this.dailyConfig();
     if (!config) {
-      new Notice('Turn on the Daily notes plugin, or set the folder and date format in this plugin’s settings.');
+      new Notice(t('notice.noDailyConfigShort'));
       return;
     }
     const target = this.targetNote(config);
     const targetDay = target ? this.dayOf(target, config) : null;
     if (!target || targetDay === null) {
-      new Notice('Open the daily note that should get the tasks first.');
+      new Notice(t('notice.openDaily'));
       return;
     }
     const candidates = earlierNotes(this.dailyNotes(config), targetDay);
     if (candidates.length === 0) {
-      new Notice('There is no earlier daily note.');
+      new Notice(t('notice.noEarlier'));
       return;
     }
     new SourceModal(this.app, candidates.map((c) => c.file), (from) => void this.rollover(target, from, config, false)).open();
@@ -355,7 +332,7 @@ export default class TaskRolloverPlugin extends Plugin {
       if (targetDay === null) return;
       from = pickEarlier(this.dailyNotes(config), targetDay)?.file;
       if (!from) {
-        if (!auto) new Notice('There is no earlier daily note to roll over from.');
+        if (!auto) new Notice(t('notice.noEarlierToRoll'));
         return;
       }
     }
@@ -363,7 +340,7 @@ export default class TaskRolloverPlugin extends Plugin {
     const options = this.parseOptions();
     const found = findTasks(splitLines(await this.app.vault.read(source)).lines, options);
     if (found.length === 0) {
-      if (!auto) new Notice(`No unfinished tasks in “${source.basename}”.`);
+      if (!auto) new Notice(t('notice.noUnfinished', { name: source.basename }));
       return;
     }
 
@@ -376,7 +353,7 @@ export default class TaskRolloverPlugin extends Plugin {
       return insertTasks(data, blocks, { heading: this.settings.targetHeading });
     });
     if (blocks.length === 0) {
-      if (!auto) new Notice(`Everything unfinished in “${source.basename}” is already in “${target.basename}”.`);
+      if (!auto) new Notice(t('notice.alreadyThere', { source: source.basename, target: target.basename }));
       return;
     }
 
@@ -399,7 +376,7 @@ export default class TaskRolloverPlugin extends Plugin {
   private openGather() {
     const config = this.dailyConfig();
     if (!config) {
-      new Notice('Turn on the Daily notes plugin (or Periodic Notes with daily notes), or set the folder and date format in this plugin’s settings.');
+      new Notice(t('notice.noDailyConfig'));
       return;
     }
     new GatherModal(this.app, this, config).open();
@@ -480,9 +457,9 @@ export default class TaskRolloverPlugin extends Plugin {
         return r.text;
       });
       let count = 0;
-      for (const t of taken.values()) count += t.length;
+      for (const list of taken.values()) count += list.length;
       if (count === 0) {
-        new Notice(`Everything you picked is already in “${file.basename}”.`);
+        new Notice(t('notice.alreadyPicked', { name: file.basename }));
         return;
       }
       const record: Rollover = { target: { file, before, after: afterTarget }, sources: [] };
@@ -511,14 +488,18 @@ export default class TaskRolloverPlugin extends Plugin {
   }
 
   private announce(count: number, source: TFile, target: TFile) {
-    this.announceText(`${count} unfinished ${count === 1 ? 'task' : 'tasks'} rolled over from “${source.basename}” to “${target.basename}”. `);
+    this.announceText(
+      count === 1
+        ? t('notice.rolledOver.one', { source: source.basename, target: target.basename })
+        : t('notice.rolledOver.other', { count, source: source.basename, target: target.basename }),
+    );
   }
 
   private announceText(text: string) {
     const notice = new Notice('', 10000);
     notice.messageEl.empty();
     notice.messageEl.createSpan({ text });
-    notice.messageEl.createEl('button', { text: 'Undo' }).addEventListener('click', () => {
+    notice.messageEl.createEl('button', { text: t('button.undo') }).addEventListener('click', () => {
       notice.hide();
       void this.undo();
     });
@@ -528,13 +509,13 @@ export default class TaskRolloverPlugin extends Plugin {
   async undo(): Promise<void> {
     const last = this.last;
     if (!last) {
-      new Notice('There is nothing to undo.');
+      new Notice(t('notice.nothingToUndo'));
       return;
     }
     const parts = [last.target, ...last.sources];
     for (const p of parts) {
       if ((await this.app.vault.read(p.file)) !== p.after) {
-        new Notice(`Can’t undo: “${p.file.basename}” has changed since the rollover.`);
+        new Notice(t('notice.cantUndo', { name: p.file.basename }));
         return;
       }
     }
@@ -542,7 +523,7 @@ export default class TaskRolloverPlugin extends Plugin {
       await this.app.vault.process(p.file, (data) => (data === p.after ? p.before : data));
     }
     this.last = null;
-    new Notice('Rollover undone.');
+    new Notice(t('notice.undone'));
   }
 
   private async readLegacy(): Promise<LegacySettings | null> {
@@ -568,7 +549,7 @@ export default class TaskRolloverPlugin extends Plugin {
   private async offerLegacyImport() {
     if (this.settings.legacyChecked) return;
     const imported = await this.importLegacy();
-    if (imported) new Notice('Imported your settings from Rollover Daily Todos. Turn that plugin off, or every new daily note gets its tasks twice.', 10000);
+    if (imported) new Notice(t('notice.importedFirstRun'), 10000);
     this.settings.legacyChecked = true;
     await this.saveSettings();
   }
@@ -581,7 +562,7 @@ class SourceModal extends FuzzySuggestModal<TFile> {
     private choose: (file: TFile) => void,
   ) {
     super(app);
-    this.setPlaceholder('Roll over the unfinished tasks of…');
+    this.setPlaceholder(t('picker.placeholder'));
   }
 
   getItems(): TFile[] {
@@ -615,11 +596,11 @@ class GatherModal extends Modal {
   }
 
   onOpen() {
-    this.setTitle('Gather unfinished tasks');
+    this.setTitle(t('gather.title'));
     const { contentEl } = this;
     new Setting(contentEl)
-      .setName('Look back')
-      .setDesc('Unfinished tasks of daily notes before today, newest note first. Identical tasks are listed once, from the newest note.')
+      .setName(t('gather.lookBack.name'))
+      .setDesc(t('gather.lookBack.desc'))
       .addDropdown((d) => {
         for (const [key, r] of Object.entries(RANGES)) d.addOption(key, r.label);
         d.setValue(this.range).onChange((v) => {
@@ -629,9 +610,9 @@ class GatherModal extends Modal {
       });
     this.listEl = contentEl.createDiv({ cls: 'task-rollover-gather-list' });
     const footer = contentEl.createDiv({ cls: 'modal-button-container' });
-    this.applyBtn = footer.createEl('button', { text: 'Move into today', cls: 'mod-cta' });
+    this.applyBtn = footer.createEl('button', { text: t('gather.move'), cls: 'mod-cta' });
     this.applyBtn.addEventListener('click', () => void this.apply());
-    footer.createEl('button', { text: 'Cancel' }).addEventListener('click', () => this.close());
+    footer.createEl('button', { text: t('gather.cancel') }).addEventListener('click', () => this.close());
     void this.load();
   }
 
@@ -643,7 +624,7 @@ class GatherModal extends Modal {
   private async load() {
     const mine = ++this.loads;
     this.listEl.empty();
-    this.listEl.createEl('p', { text: 'Reading daily notes…' });
+    this.listEl.createEl('p', { text: t('gather.reading') });
     this.applyBtn.disabled = true;
     const groups = await this.plugin.gatherPlan(this.config, RANGES[this.range].days);
     if (mine !== this.loads) return;
@@ -655,23 +636,24 @@ class GatherModal extends Modal {
   private render() {
     this.listEl.empty();
     if (this.groups.length === 0) {
-      this.listEl.createEl('p', { text: 'No unfinished tasks in that range, or they are all in today’s note already.' });
+      this.listEl.createEl('p', { text: t('gather.none') });
     }
     for (const g of this.groups) {
       const section = this.listEl.createDiv();
       section.createEl('h4', { text: g.file.basename });
-      for (const t of g.tasks) {
+      for (const task of g.tasks) {
         const label = section.createEl('label', { cls: 'setting-item-description' });
         const box = label.createEl('input', { type: 'checkbox' });
         box.checked = true;
         box.addEventListener('change', () => {
-          if (box.checked) this.ticked.add(t);
-          else this.ticked.delete(t);
+          if (box.checked) this.ticked.add(task);
+          else this.ticked.delete(task);
           this.refresh();
         });
-        const extra = t.lines.length - 1;
-        const text = t.lines[0].replace(/^\s*(?:[-*+]|\d+[.)])[ \t]+\[.\][ \t]*/u, '') || '(empty)';
-        label.createSpan({ text: ` ${text}${extra > 0 ? ` (+${extra} nested ${extra === 1 ? 'line' : 'lines'})` : ''}` });
+        const extra = task.lines.length - 1;
+        const text = task.lines[0].replace(/^\s*(?:[-*+]|\d+[.)])[ \t]+\[.\][ \t]*/u, '') || t('gather.emptyTask');
+        const nested = extra <= 0 ? '' : extra === 1 ? t('gather.nested.one') : t('gather.nested.other', { count: extra });
+        label.createSpan({ text: ` ${text}${nested}` });
       }
     }
     this.refresh();
@@ -680,7 +662,7 @@ class GatherModal extends Modal {
   private refresh() {
     const n = this.ticked.size;
     this.applyBtn.disabled = n === 0;
-    this.applyBtn.setText(n === 0 ? 'Move into today' : `Move ${n} ${n === 1 ? 'task' : 'tasks'} into today`);
+    this.applyBtn.setText(n === 0 ? t('gather.move') : n === 1 ? t('gather.moveN.one') : t('gather.moveN.other', { count: n }));
   }
 
   private async apply() {
@@ -709,7 +691,7 @@ class TaskRolloverSettingTab extends PluginSettingTab {
     return [
       {
         type: 'group',
-        heading: 'Rolling over',
+        heading: t('heading.rollingOver'),
         items: [
           { ...TEXT.rolloverOnCreate, control: { type: 'toggle', key: 'rolloverOnCreate', defaultValue: d.rolloverOnCreate } },
           { ...TEXT.sourceAction, control: { type: 'dropdown', key: 'sourceAction', options: ACTIONS, defaultValue: d.sourceAction } },
@@ -726,7 +708,7 @@ class TaskRolloverSettingTab extends PluginSettingTab {
       },
       {
         type: 'group',
-        heading: 'Where tasks come from and go',
+        heading: t('heading.where'),
         items: [
           { ...TEXT.sourceHeadings, control: { type: 'textarea', key: 'sourceHeadings', rows: 3, placeholder: '## Tasks', defaultValue: '' } },
           { ...TEXT.targetHeading, control: { type: 'text', key: 'targetHeading', placeholder: '## Tasks', defaultValue: d.targetHeading } },
@@ -734,7 +716,7 @@ class TaskRolloverSettingTab extends PluginSettingTab {
       },
       {
         type: 'group',
-        heading: 'Daily notes',
+        heading: t('heading.daily'),
         items: [
           { ...TEXT.folderOverride, control: { type: 'text', key: 'folderOverride', placeholder: 'Journal', defaultValue: '' } },
           { ...TEXT.formatOverride, control: { type: 'text', key: 'formatOverride', placeholder: 'YYYY-MM-DD', defaultValue: '' } },
@@ -773,9 +755,9 @@ class TaskRolloverSettingTab extends PluginSettingTab {
 
   private async importLegacy() {
     if (await this.plugin.importLegacy()) {
-      new Notice('Imported the settings of Rollover Daily Todos.');
+      new Notice(t('notice.imported'));
       this.redraw();
-    } else new Notice('Rollover Daily Todos has no settings in this vault.');
+    } else new Notice(t('notice.noLegacy'));
   }
 
   private legacy = false;
@@ -800,7 +782,7 @@ class TaskRolloverSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     const s = this.plugin.settings;
     containerEl.empty();
-    new Setting(containerEl).setName('Rolling over').setHeading();
+    new Setting(containerEl).setName(t('heading.rollingOver')).setHeading();
     this.toggle('rolloverOnCreate', TEXT.rolloverOnCreate);
     new Setting(containerEl)
       .setName(TEXT.sourceAction.name)
@@ -819,37 +801,37 @@ class TaskRolloverSettingTab extends PluginSettingTab {
     this.toggle('skipEmpty', TEXT.skipEmpty);
     this.toggle('skipDuplicates', TEXT.skipDuplicates);
     this.text('doneMarkers', TEXT.doneMarkers);
-    new Setting(containerEl).setName('Where tasks come from and go').setHeading();
+    new Setting(containerEl).setName(t('heading.where')).setHeading();
     new Setting(containerEl)
       .setName(TEXT.sourceHeadings.name)
       .setDesc(TEXT.sourceHeadings.desc)
-      .addTextArea((t) => {
-        t.setPlaceholder('## Tasks')
+      .addTextArea((ta) => {
+        ta.setPlaceholder('## Tasks')
           .setValue(String(this.getControlValue('sourceHeadings')))
           .onChange((v) => this.setControlValue('sourceHeadings', v));
-        t.inputEl.rows = 3;
+        ta.inputEl.rows = 3;
       });
     this.text('targetHeading', TEXT.targetHeading);
-    new Setting(containerEl).setName('Daily notes').setHeading();
+    new Setting(containerEl).setName(t('heading.daily')).setHeading();
     this.text('folderOverride', TEXT.folderOverride);
     this.text('formatOverride', TEXT.formatOverride);
     new Setting(containerEl)
       .setName(TEXT.legacy.name)
       .setDesc(TEXT.legacy.desc)
-      .addButton((b) => b.setButtonText('Import').onClick(() => void this.importLegacy()));
+      .addButton((b) => b.setButtonText(t('setting.legacy.button')).onClick(() => void this.importLegacy()));
   }
 
   private toggle(key: keyof TaskRolloverSettings, text: { name: string; desc: string }) {
     new Setting(this.containerEl)
       .setName(text.name)
       .setDesc(text.desc)
-      .addToggle((t) => t.setValue(Boolean(this.plugin.settings[key])).onChange((v) => this.setControlValue(key, v)));
+      .addToggle((tg) => tg.setValue(Boolean(this.plugin.settings[key])).onChange((v) => this.setControlValue(key, v)));
   }
 
   private text(key: keyof TaskRolloverSettings, text: { name: string; desc: string }) {
     new Setting(this.containerEl)
       .setName(text.name)
       .setDesc(text.desc)
-      .addText((t) => t.setValue(String(this.plugin.settings[key])).onChange((v) => this.setControlValue(key, v)));
+      .addText((tx) => tx.setValue(String(this.plugin.settings[key])).onChange((v) => this.setControlValue(key, v)));
   }
 }
