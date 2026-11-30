@@ -207,6 +207,33 @@ export function findTasks(lines: string[], options: ParseOptions): Task[] {
   return tasks;
 }
 
+/**
+ * The task (checkbox line plus nested lines) that contains `line`, finished or not, or null when the line
+ * is not inside a task. A nested task wins over its parent: the innermost checkbox at or above the line.
+ */
+export function taskAt(lines: string[], line: number, withChildren: boolean): Task | null {
+  const all = findTasks(lines, { doneMarkers: '', withChildren, skipEmpty: false, headings: [] });
+  let best: Task | null = null;
+  // Nested tasks are not separate entries when children come along, so look for the checkbox at or above the line.
+  for (let i = Math.min(line, lines.length - 1); i >= 0; i--) {
+    if (!parseTaskLine(lines[i])) continue;
+    const hit = all.find((t) => t.start <= i && i < t.end);
+    if (hit && hit.start <= line && line < hit.end) best = hit;
+    break;
+  }
+  if (best && best.start !== line) {
+    // Cursor on a nested line: take the innermost checkbox line instead of the whole parent.
+    for (let i = line; i > best.start; i--) {
+      if (!parseTaskLine(lines[i])) continue;
+      const own = width(lines[i]);
+      let end = i + 1;
+      while (end < lines.length && lines[end].trim() !== '' && width(lines[end]) > own) end++;
+      return { start: i, end, lines: lines.slice(i, end), key: taskKey(lines[i]) };
+    }
+  }
+  return best;
+}
+
 /** Take the first line's indentation off every line of the block, so a nested task lands at the top level. */
 export function dedent(block: string[]): string[] {
   const k = block[0].length - block[0].replace(/^\s+/, '').length;

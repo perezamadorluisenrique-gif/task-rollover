@@ -4,6 +4,7 @@ const zh: Messages = {
   'command.rollOver': '立即转移未完成的任务',
   'command.rollOverFrom': '从另一篇日记转移未完成的任务',
   'command.gather': '从过去的日记中收集未完成的任务…',
+  'command.sendTomorrow': '将光标处的任务发送到明天的日记',
   'command.undo': '撤销上一次转移',
 
   'notice.noDailyConfig': '请启用“日记”插件（或带日记功能的 Periodic Notes），或在本插件的设置中指定文件夹和日期格式。',
@@ -17,6 +18,8 @@ const zh: Messages = {
   'notice.alreadyPicked': '你选择的内容已经全部在“{name}”里了。',
   'notice.rolledOver.one': '已将 1 个未完成的任务从“{source}”转移到“{target}”。',
   'notice.rolledOver.other': '已将 {count} 个未完成的任务从“{source}”转移到“{target}”。',
+  'notice.noTaskHere': '光标处没有任务。',
+  'notice.sentTomorrow': '任务已发送到“{target}”。',
   'notice.nothingToUndo': '没有可撤销的操作。',
   'notice.cantUndo': '无法撤销：“{name}”在转移之后已被修改。',
   'notice.undone': '已撤销转移。',

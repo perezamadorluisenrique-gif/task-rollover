@@ -12,6 +12,7 @@ import {
   parseTaskLine,
   pickEarlier,
   splitLines,
+  taskAt,
   taskKey,
   withoutDuplicates,
 } from '../src/tasks.ts';
@@ -205,4 +206,21 @@ test('marking a moved task also marks the open tasks nested in it', () => {
   const r = applyToSource(text, moved, 'mark', '>', OPTS);
   assert.equal(r.text, '- [>] parent\n  - [>] child\n  - [x] finished child\n- [ ] other');
   assert.deepEqual(found(r.text), ['- [ ] other']);
+});
+
+test('taskAt finds the task around a line, nested lines included', () => {
+  const l = lines('# Day\n- [ ] write\n  - note\n  - [ ] sub\n    - deep\n- [x] done\nplain');
+  assert.deepEqual(taskAt(l, 1, true)?.lines, ['- [ ] write', '  - note', '  - [ ] sub', '    - deep']);
+  assert.deepEqual(taskAt(l, 2, true)?.lines, ['- [ ] write', '  - note', '  - [ ] sub', '    - deep']);
+  assert.deepEqual(taskAt(l, 3, true)?.lines, ['  - [ ] sub', '    - deep']);
+  assert.deepEqual(taskAt(l, 4, true)?.lines, ['  - [ ] sub', '    - deep']);
+  assert.deepEqual(taskAt(l, 5, true)?.lines, ['- [x] done']);
+  assert.equal(taskAt(l, 0, true), null);
+  assert.equal(taskAt(l, 6, true), null);
+  assert.deepEqual(taskAt(l, 1, false)?.lines, ['- [ ] write']);
+});
+
+test('taskAt ignores checkboxes in fenced code', () => {
+  const l = lines('```\n- [ ] not a task\n```');
+  assert.equal(taskAt(l, 1, true), null);
 });

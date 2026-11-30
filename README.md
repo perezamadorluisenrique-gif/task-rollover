@@ -84,6 +84,7 @@ Works on desktop and mobile. It reads the folder and date format from the core
 | Roll over unfinished tasks now | Into the daily note in front of you, or today's if you are elsewhere, from the most recent earlier daily note. |
 | Roll over unfinished tasks from another daily note | Pick which earlier note to take them from, for example after a week away. |
 | Gather unfinished tasks from past daily notes… | Choose how far back to look, review the tasks by note, and move the ticked ones into today's note. |
+| Send the task at the cursor to tomorrow's daily note | Moves the task under the cursor, with its nested lines, to tomorrow's note (created from your template if it does not exist yet). Undo covers it. |
 | Undo the last rollover | Puts every note it changed back, a whole gather included. Only shown while there is something to undo. |
 
 ## Coming from Rollover Daily Todos

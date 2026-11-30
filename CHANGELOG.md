@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.4.0
+
+- New command "Send the task at the cursor to tomorrow's daily note": moves the task and its nested lines, creating tomorrow's note from your template if needed. "Undo the last rollover" undoes it.
+
 ## 0.3.0
 
 - Interface available in 8 more languages (Simplified Chinese, Japanese, Korean, Spanish, German, French, Brazilian Portuguese and Russian), following Obsidian's language setting.

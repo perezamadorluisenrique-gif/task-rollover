@@ -4,6 +4,7 @@ const es: Messages = {
   'command.rollOver': 'Pasar ahora las tareas sin terminar',
   'command.rollOverFrom': 'Pasar las tareas sin terminar de otra nota diaria',
   'command.gather': 'Reunir tareas sin terminar de notas diarias anteriores…',
+  'command.sendTomorrow': 'Enviar la tarea del cursor a la nota diaria de mañana',
   'command.undo': 'Deshacer el último traspaso',
 
   'notice.noDailyConfig': 'Activa el complemento Notas diarias (o Periodic Notes con notas diarias), o indica la carpeta y el formato de fecha en los ajustes de este complemento.',
@@ -17,6 +18,8 @@ const es: Messages = {
   'notice.alreadyPicked': 'Todo lo que elegiste ya está en «{name}».',
   'notice.rolledOver.one': 'Se pasó 1 tarea sin terminar de «{source}» a «{target}». ',
   'notice.rolledOver.other': 'Se pasaron {count} tareas sin terminar de «{source}» a «{target}». ',
+  'notice.noTaskHere': 'No hay ninguna tarea en el cursor.',
+  'notice.sentTomorrow': 'Tarea enviada a «{target}». ',
   'notice.nothingToUndo': 'No hay nada que deshacer.',
   'notice.cantUndo': 'No se puede deshacer: «{name}» ha cambiado desde el traspaso.',
   'notice.undone': 'Traspaso deshecho.',
