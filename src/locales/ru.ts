@@ -4,6 +4,7 @@ const ru: Messages = {
   'command.rollOver': 'Перенести невыполненные задачи сейчас',
   'command.rollOverFrom': 'Перенести невыполненные задачи из другой ежедневной заметки',
   'command.gather': 'Собрать невыполненные задачи из прошлых ежедневных заметок…',
+  'command.sendTomorrow': 'Отправить задачу под курсором в ежедневную заметку на завтра',
   'command.undo': 'Отменить последний перенос',
 
   'notice.noDailyConfig': 'Включите плагин «Ежедневные заметки» (или Periodic Notes с ежедневными заметками) либо укажите папку и формат даты в настройках этого плагина.',
@@ -17,6 +18,8 @@ const ru: Messages = {
   'notice.alreadyPicked': 'Всё, что вы выбрали, уже есть в «{name}».',
   'notice.rolledOver.one': 'Перенесена 1 невыполненная задача из «{source}» в «{target}». ',
   'notice.rolledOver.other': 'Перенесено невыполненных задач: {count} — из «{source}» в «{target}». ',
+  'notice.noTaskHere': 'Под курсором нет задачи.',
+  'notice.sentTomorrow': 'Задача отправлена в «{target}». ',
   'notice.nothingToUndo': 'Отменять нечего.',
   'notice.cantUndo': 'Не удаётся отменить: «{name}» изменилась после переноса.',
   'notice.undone': 'Перенос отменён.',

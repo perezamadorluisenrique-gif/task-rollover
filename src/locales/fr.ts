@@ -4,6 +4,7 @@ const fr: Messages = {
   'command.rollOver': 'Reporter maintenant les tâches non terminées',
   'command.rollOverFrom': 'Reporter les tâches non terminées d’une autre note quotidienne',
   'command.gather': 'Rassembler les tâches non terminées des notes quotidiennes passées…',
+  'command.sendTomorrow': 'Envoyer la tâche du curseur dans la note quotidienne de demain',
   'command.undo': 'Annuler le dernier report',
 
   'notice.noDailyConfig': 'Activez le plugin Notes quotidiennes (ou Periodic Notes avec notes quotidiennes), ou indiquez le dossier et le format de date dans les réglages de ce plugin.',
@@ -17,6 +18,8 @@ const fr: Messages = {
   'notice.alreadyPicked': 'Tout ce que vous avez choisi est déjà dans « {name} ».',
   'notice.rolledOver.one': '1 tâche non terminée reportée de « {source} » vers « {target} ». ',
   'notice.rolledOver.other': '{count} tâches non terminées reportées de « {source} » vers « {target} ». ',
+  'notice.noTaskHere': 'Aucune tâche au niveau du curseur.',
+  'notice.sentTomorrow': 'Tâche envoyée vers « {target} ». ',
   'notice.nothingToUndo': 'Il n’y a rien à annuler.',
   'notice.cantUndo': 'Annulation impossible : « {name} » a changé depuis le report.',
   'notice.undone': 'Report annulé.',

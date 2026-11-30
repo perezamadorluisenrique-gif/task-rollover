@@ -4,6 +4,7 @@ const ptBR: Messages = {
   'command.rollOver': 'Transferir agora as tarefas não concluídas',
   'command.rollOverFrom': 'Transferir tarefas não concluídas de outra nota diária',
   'command.gather': 'Reunir tarefas não concluídas de notas diárias anteriores…',
+  'command.sendTomorrow': 'Enviar a tarefa do cursor para a nota diária de amanhã',
   'command.undo': 'Desfazer a última transferência',
 
   'notice.noDailyConfig': 'Ative o plugin Notas diárias (ou Periodic Notes com notas diárias), ou defina a pasta e o formato de data nas configurações deste plugin.',
@@ -17,6 +18,8 @@ const ptBR: Messages = {
   'notice.alreadyPicked': 'Tudo o que você escolheu já está em “{name}”.',
   'notice.rolledOver.one': '1 tarefa não concluída transferida de “{source}” para “{target}”. ',
   'notice.rolledOver.other': '{count} tarefas não concluídas transferidas de “{source}” para “{target}”. ',
+  'notice.noTaskHere': 'Não há tarefa no cursor.',
+  'notice.sentTomorrow': 'Tarefa enviada para “{target}”. ',
   'notice.nothingToUndo': 'Não há nada para desfazer.',
   'notice.cantUndo': 'Não é possível desfazer: “{name}” mudou desde a transferência.',
   'notice.undone': 'Transferência desfeita.',

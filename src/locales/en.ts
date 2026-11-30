@@ -7,6 +7,7 @@ const en = {
   'command.rollOver': 'Roll over unfinished tasks now',
   'command.rollOverFrom': 'Roll over unfinished tasks from another daily note',
   'command.gather': 'Gather unfinished tasks from past daily notes…',
+  'command.sendTomorrow': 'Send the task at the cursor to tomorrow’s daily note',
   'command.undo': 'Undo the last rollover',
 
   // Notices
@@ -21,6 +22,8 @@ const en = {
   'notice.alreadyPicked': 'Everything you picked is already in “{name}”.',
   'notice.rolledOver.one': '1 unfinished task rolled over from “{source}” to “{target}”. ',
   'notice.rolledOver.other': '{count} unfinished tasks rolled over from “{source}” to “{target}”. ',
+  'notice.noTaskHere': 'There is no task at the cursor.',
+  'notice.sentTomorrow': 'Task sent to “{target}”. ',
   'notice.nothingToUndo': 'There is nothing to undo.',
   'notice.cantUndo': 'Can’t undo: “{name}” has changed since the rollover.',
   'notice.undone': 'Rollover undone.',

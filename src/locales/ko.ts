@@ -4,6 +4,7 @@ const ko: Messages = {
   'command.rollOver': '미완료 작업 지금 넘기기',
   'command.rollOverFrom': '다른 일일 노트에서 미완료 작업 넘기기',
   'command.gather': '지난 일일 노트에서 미완료 작업 모으기…',
+  'command.sendTomorrow': '커서 위치의 작업을 내일의 일일 노트로 보내기',
   'command.undo': '마지막 넘기기 되돌리기',
 
   'notice.noDailyConfig': '일일 노트 플러그인(또는 일일 노트를 쓰는 Periodic Notes)을 켜거나, 이 플러그인 설정에서 폴더와 날짜 형식을 지정하세요.',
@@ -17,6 +18,8 @@ const ko: Messages = {
   'notice.alreadyPicked': '선택한 항목이 모두 이미 “{name}”에 있습니다.',
   'notice.rolledOver.one': '미완료 작업 1개를 “{source}”에서 “{target}”(으)로 넘겼습니다. ',
   'notice.rolledOver.other': '미완료 작업 {count}개를 “{source}”에서 “{target}”(으)로 넘겼습니다. ',
+  'notice.noTaskHere': '커서 위치에 작업이 없습니다.',
+  'notice.sentTomorrow': '작업을 “{target}”(으)로 보냈습니다. ',
   'notice.nothingToUndo': '되돌릴 것이 없습니다.',
   'notice.cantUndo': '되돌릴 수 없습니다. 넘기기 이후 “{name}”이(가) 변경되었습니다.',
   'notice.undone': '넘기기를 되돌렸습니다.',

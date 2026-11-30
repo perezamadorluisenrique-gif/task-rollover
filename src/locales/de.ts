@@ -4,6 +4,7 @@ const de: Messages = {
   'command.rollOver': 'Unerledigte Aufgaben jetzt übertragen',
   'command.rollOverFrom': 'Unerledigte Aufgaben aus einer anderen Tagesnotiz übertragen',
   'command.gather': 'Unerledigte Aufgaben aus früheren Tagesnotizen sammeln …',
+  'command.sendTomorrow': 'Aufgabe am Cursor in die morgige Tagesnotiz verschieben',
   'command.undo': 'Letzte Übertragung rückgängig machen',
 
   'notice.noDailyConfig': 'Aktiviere das Plugin „Tägliche Notizen“ (oder Periodic Notes mit Tagesnotizen) oder lege Ordner und Datumsformat in den Einstellungen dieses Plugins fest.',
@@ -17,6 +18,8 @@ const de: Messages = {
   'notice.alreadyPicked': 'Alles, was du ausgewählt hast, ist bereits in „{name}“.',
   'notice.rolledOver.one': '1 unerledigte Aufgabe von „{source}“ nach „{target}“ übertragen. ',
   'notice.rolledOver.other': '{count} unerledigte Aufgaben von „{source}“ nach „{target}“ übertragen. ',
+  'notice.noTaskHere': 'Am Cursor steht keine Aufgabe.',
+  'notice.sentTomorrow': 'Aufgabe nach „{target}“ verschoben. ',
   'notice.nothingToUndo': 'Es gibt nichts rückgängig zu machen.',
   'notice.cantUndo': 'Rückgängig nicht möglich: „{name}“ wurde seit der Übertragung geändert.',
   'notice.undone': 'Übertragung rückgängig gemacht.',

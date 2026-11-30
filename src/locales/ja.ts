@@ -4,6 +4,7 @@ const ja: Messages = {
   'command.rollOver': '未完了のタスクを今すぐ繰り越す',
   'command.rollOverFrom': '別のデイリーノートから未完了のタスクを繰り越す',
   'command.gather': '過去のデイリーノートから未完了のタスクを集める…',
+  'command.sendTomorrow': 'カーソル位置のタスクを明日のデイリーノートへ送る',
   'command.undo': '直前の繰り越しを元に戻す',
 
   'notice.noDailyConfig': 'デイリーノートプラグイン（またはデイリーノート付きの Periodic Notes）を有効にするか、このプラグインの設定でフォルダと日付形式を指定してください。',
@@ -17,6 +18,8 @@ const ja: Messages = {
   'notice.alreadyPicked': '選んだものはすべて「{name}」にあります。',
   'notice.rolledOver.one': '未完了のタスク 1 件を「{source}」から「{target}」に繰り越しました。',
   'notice.rolledOver.other': '未完了のタスク {count} 件を「{source}」から「{target}」に繰り越しました。',
+  'notice.noTaskHere': 'カーソル位置にタスクがありません。',
+  'notice.sentTomorrow': 'タスクを「{target}」へ送りました。',
   'notice.nothingToUndo': '元に戻せるものはありません。',
   'notice.cantUndo': '元に戻せません。繰り越しのあと「{name}」が変更されています。',
   'notice.undone': '繰り越しを元に戻しました。',

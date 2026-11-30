@@ -8,6 +8,7 @@ interface Day {
   isValid(): boolean;
   startOf(unit: 'day'): Day;
   subtract(amount: number, unit: 'days'): Day;
+  add(amount: number, unit: 'days'): Day;
   format(pattern?: string): string;
   valueOf(): number;
 }
@@ -30,6 +31,7 @@ import {
   insertTasks,
   pickEarlier,
   splitLines,
+  taskAt,
   withoutDuplicates,
 } from './src/tasks.ts';
 import type { LegacySettings, ParseOptions, SourceAction, Task } from './src/tasks.ts';
@@ -170,6 +172,17 @@ export default class TaskRolloverPlugin extends Plugin {
       name: t('command.gather'),
       icon: 'calendar-range',
       callback: () => this.openGather(),
+    });
+    this.addCommand({
+      id: 'send-tomorrow',
+      name: t('command.sendTomorrow'),
+      icon: 'calendar-arrow-down',
+      editorCheckCallback: (checking, editor, view) => {
+        const file = view.file;
+        if (!file) return false;
+        if (!checking) void this.sendToTomorrow(file, editor.getCursor().line);
+        return true;
+      },
     });
     this.addCommand({
       id: 'undo',
@@ -403,16 +416,16 @@ export default class TaskRolloverPlugin extends Plugin {
     return plan;
   }
 
-  private todayNote(config: DailyConfig): TFile | null {
-    const today = todayStart();
-    return this.dailyNotes(config).find((n) => n.day === today)?.file ?? null;
+  private todayNote(config: DailyConfig, offset = 0): TFile | null {
+    const day = parseDay().startOf('day').add(offset, 'days').valueOf();
+    return this.dailyNotes(config).find((n) => n.day === day)?.file ?? null;
   }
 
-  /** Today's daily note, created from the Daily notes template when it does not exist. */
-  private async ensureToday(config: DailyConfig): Promise<TFile> {
-    const existing = this.todayNote(config);
+  /** The daily note `offset` days from today (0: today, 1: tomorrow), created from the Daily notes template when it does not exist. */
+  private async ensureToday(config: DailyConfig, offset = 0): Promise<TFile> {
+    const existing = this.todayNote(config, offset);
     if (existing) return existing;
-    const now = parseDay();
+    const now = parseDay().add(offset, 'days');
     const name = now.format(config.format);
     const path = `${config.folder ? `${config.folder}/` : ''}${name}.md`;
     // Creating the note must not also trigger the automatic rollover of yesterday's tasks.
@@ -482,6 +495,50 @@ export default class TaskRolloverPlugin extends Plugin {
       this.last = record;
       const notes = taken.size;
       this.announceText(`${count} unfinished ${count === 1 ? 'task' : 'tasks'} gathered from ${notes} ${notes === 1 ? 'note' : 'notes'} into “${file.basename}”. `);
+    } finally {
+      if (target) this.busy.delete(target.path);
+    }
+  }
+
+  /** Move the task under the cursor, with its nested lines, to tomorrow's daily note (created if missing). One undo covers it. */
+  async sendToTomorrow(source: TFile, line: number): Promise<void> {
+    const config = this.dailyConfig();
+    if (!config) {
+      new Notice(t('notice.noDailyConfig'));
+      return;
+    }
+    const found = taskAt(splitLines(await this.app.vault.read(source)).lines, line, this.settings.withChildren);
+    if (!found) {
+      new Notice(t('notice.noTaskHere'));
+      return;
+    }
+    const block = found.lines;
+    let target: TFile | null = null;
+    try {
+      target = await this.ensureToday(config, 1);
+      if (target.path === source.path) return;
+      this.busy.add(target.path);
+      let before = '';
+      const afterTarget = await this.app.vault.process(target, (data) => {
+        before = data;
+        return insertTasks(data, [block], { heading: this.settings.targetHeading });
+      });
+      let sourceBefore = '';
+      let removed = false;
+      const afterSource = await this.app.vault.process(source, (data) => {
+        sourceBefore = data;
+        // Only the exact lines still at that place are taken out, so an edit made meanwhile is never lost.
+        const { lines, eol } = splitLines(data);
+        const again = taskAt(lines, found.start, this.settings.withChildren);
+        if (!again || again.start !== found.start || again.lines.join('\n') !== block.join('\n')) return data;
+        lines.splice(again.start, again.end - again.start);
+        removed = true;
+        return lines.join(eol);
+      });
+      const record: Rollover = { target: { file: target, before, after: afterTarget }, sources: [] };
+      if (removed) record.sources.push({ file: source, before: sourceBefore, after: afterSource });
+      this.last = record;
+      this.announceText(t('notice.sentTomorrow', { target: target.basename }));
     } finally {
       if (target) this.busy.delete(target.path);
     }
