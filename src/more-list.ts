@@ -6,3 +6,6 @@ export const PICKS: readonly MorePick[] = [
 	{ id: "task-archive", name: "Task Archive", desc: "Archive completed tasks with sub-items." },
 	{ id: "section-numbering", name: "Section Numbering", desc: "Number headings as an outline, links stay intact." },
 ];
+
+/** The page of the last row of the settings block (Pro page or shop), or null for none. */
+export const PRO_PAGE: string | null = 'https://plugins.bolsterfy.com/obsidian-plugins?ref=more-task-rollover';
